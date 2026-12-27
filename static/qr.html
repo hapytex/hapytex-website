@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code</title>
+  <style>
+    body {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      font-family: sans-serif;
+      margin: 2rem auto;
+      max-width: 32rem;
+      padding: 0 1rem;
+      text-align: center;
+    }
+
+    #qr-code svg {
+      height: auto;
+      max-width: 100%;
+      shape-rendering: crispEdges;
+    }
+
+    #payload {
+      font-family: monospace;
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <script>
+    const pageOpenedAt = Date.now();
+  </script>
+  <!--
+    MIT License
+
+    Copyright (c) 2009 Kazuhiko Arase
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+  -->
+  <script src="qrcode-generator-1.4.4.min.js"></script>
+</head>
+<body>
+  <main>
+    <h1>QR Code</h1>
+    <div id="qr-code" aria-live="polite"></div>
+    <p id="payload"></p>
+  </main>
+  <script>
+    function createPayload(openedAt) {
+      const timestamp = new Date(openedAt - 123000);
+      const pad = value => String(value).padStart(2, "0");
+      const date = String(timestamp.getFullYear()).padStart(4, "0")
+        + pad(timestamp.getMonth() + 1)
+        + pad(timestamp.getDate())
+        + pad(timestamp.getHours())
+        + pad(timestamp.getMinutes())
+        + pad(timestamp.getSeconds());
+
+      return `540513002${date}503`;
+    }
+
+    const payload = createPayload(pageOpenedAt);
+    const qr = qrcode(0, "M");
+    qr.addData(payload, "Numeric");
+    qr.make();
+
+    const qrContainer = document.getElementById("qr-code");
+    qrContainer.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 4, scalable: true });
+    const qrSvg = qrContainer.querySelector("svg");
+    qrSvg.setAttribute("role", "img");
+    qrSvg.setAttribute("aria-label", `QR code for ${payload}`);
+    document.getElementById("payload").textContent = payload;
+  </script>
+</body>
+</html>
